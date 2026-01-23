@@ -35,6 +35,8 @@ export default function NewPurchaseOrderPage() {
   const [sendError, setSendError] = useState("");
   const [sendSuccess, setSendSuccess] = useState("");
   const groupRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const itemRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const quantityRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [activeGroupIndex, setActiveGroupIndex] = useState(0);
   const pageEndRef = useRef<HTMLDivElement | null>(null);
   const [toast, setToast] = useState<{
@@ -379,6 +381,9 @@ export default function NewPurchaseOrderPage() {
                     return (
                       <div
                         key={key}
+                        ref={(node) => {
+                          itemRefs.current[key] = node;
+                        }}
                         className="rounded-2xl border border-black/10 bg-white/70 p-4"
                       >
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -417,6 +422,9 @@ export default function NewPurchaseOrderPage() {
                               inputMode="numeric"
                               pattern="[0-9]*"
                               value={quantities[key] || ""}
+                              ref={(node) => {
+                                quantityRefs.current[key] = node;
+                              }}
                               onChange={(event) =>
                                 setQuantities((prev) => ({
                                   ...prev,
@@ -466,7 +474,21 @@ export default function NewPurchaseOrderPage() {
               {cart.map((item) => (
                 <div
                   key={item.key}
-                  className="rounded-2xl border border-black/10 bg-white/70 px-4 py-3"
+                  onClick={() => {
+                    const target = itemRefs.current[item.key];
+                    if (target) {
+                      target.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center",
+                      });
+                    }
+                    const input = quantityRefs.current[item.key];
+                    if (input) {
+                      input.focus();
+                      input.select();
+                    }
+                  }}
+                  className="cursor-pointer rounded-2xl border border-black/10 bg-white/70 px-4 py-3 transition hover:border-black/30"
                 >
                   <p className="text-sm font-semibold">{item.name}</p>
                   <p className="text-xs text-black/60">
@@ -482,7 +504,10 @@ export default function NewPurchaseOrderPage() {
                       : "-"}
                   </p>
                   <button
-                    onClick={() => removeFromCart(item.key)}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      removeFromCart(item.key);
+                    }}
                     className="mt-2 rounded-full border border-black/15 bg-white/70 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-black/60"
                   >
                     Ukloni
