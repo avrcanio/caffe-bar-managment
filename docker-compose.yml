@@ -30,7 +30,7 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://postgis:postgis@postgis:5432/mozzart_db
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
       CELERY_BROKER_URL: redis://infra-redis:6379/0
       CELERY_RESULT_BACKEND: redis://infra-redis:6379/0
     depends_on:
@@ -61,7 +61,7 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://postgis:postgis@postgis:5432/mozzart_db
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
       CELERY_BROKER_URL: redis://infra-redis:6379/0
       CELERY_RESULT_BACKEND: redis://infra-redis:6379/0
     restart: unless-stopped
@@ -80,7 +80,7 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://postgis:postgis@postgis:5432/mozzart_db
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
       CELERY_BROKER_URL: redis://infra-redis:6379/0
       CELERY_RESULT_BACKEND: redis://infra-redis:6379/0
     restart: unless-stopped

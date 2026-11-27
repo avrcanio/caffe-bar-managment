@@ -11,8 +11,8 @@ CHECKSUM_PATH="${DUMP_PATH}.sha256"
 mkdir -p "$BACKUP_DIR"
 
 echo "Creating dump at $DUMP_PATH"
-docker compose -f "$ROOT_DIR/docker-compose.yml" exec -T postgis \
-  pg_dump -U postgis -d mozzart_db -Fc > "$DUMP_PATH"
+DB_CONTAINER="${DB_CONTAINER:-postgres}"
+docker exec "$DB_CONTAINER" pg_dump -U postgis -d mozzart_db -Fc > "$DUMP_PATH"
 
 sha256sum "$DUMP_PATH" > "$CHECKSUM_PATH"
 
