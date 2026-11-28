@@ -23,16 +23,18 @@ services:
     command: bash -lc "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
     volumes:
       - ./app:/app
-      - ./03442668895.F1.1.p12:/app/fiscal_cert.p12:ro
-      - ./demo2014_root_ca.cer:/app/demo2014_root_ca.cer:ro
-      - ./demo2014_root_ca.pem:/app/demo2014_root_ca.pem:ro
-      - ./fina_demo_ca_bundle.pem:/app/fina_demo_ca_bundle.pem:ro
+      - ./.secret/03442668895.F1.1.p12:/app/fiscal_cert.p12:ro
+      - ./.secret/demo2014_root_ca.cer:/app/demo2014_root_ca.cer:ro
+      - ./.secret/demo2014_root_ca.pem:/app/demo2014_root_ca.pem:ro
+      - ./.secret/fina_demo_ca_bundle.pem:/app/fina_demo_ca_bundle.pem:ro
+      - ./.secret/.remaris_cookies.json:/run/mozart/remaris-cookies.json
     env_file:
       - .env
     environment:
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
       CELERY_BROKER_URL: redis://infra-redis:6379/0
       CELERY_RESULT_BACKEND: redis://infra-redis:6379/0
+      REMARIS_COOKIE_PATH: /run/mozart/remaris-cookies.json
     depends_on:
       - print_bridge
     restart: unless-stopped
@@ -54,16 +56,18 @@ services:
     command: celery -A config worker -l info
     volumes:
       - ./app:/app
-      - ./03442668895.F1.1.p12:/app/fiscal_cert.p12:ro
-      - ./demo2014_root_ca.cer:/app/demo2014_root_ca.cer:ro
-      - ./demo2014_root_ca.pem:/app/demo2014_root_ca.pem:ro
-      - ./fina_demo_ca_bundle.pem:/app/fina_demo_ca_bundle.pem:ro
+      - ./.secret/03442668895.F1.1.p12:/app/fiscal_cert.p12:ro
+      - ./.secret/demo2014_root_ca.cer:/app/demo2014_root_ca.cer:ro
+      - ./.secret/demo2014_root_ca.pem:/app/demo2014_root_ca.pem:ro
+      - ./.secret/fina_demo_ca_bundle.pem:/app/fina_demo_ca_bundle.pem:ro
+      - ./.secret/.remaris_cookies.json:/run/mozart/remaris-cookies.json
     env_file:
       - .env
     environment:
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
       CELERY_BROKER_URL: redis://infra-redis:6379/0
       CELERY_RESULT_BACKEND: redis://infra-redis:6379/0
+      REMARIS_COOKIE_PATH: /run/mozart/remaris-cookies.json
     restart: unless-stopped
     networks:
       - hetzner_net
@@ -73,16 +77,18 @@ services:
     command: celery -A config beat -l info
     volumes:
       - ./app:/app
-      - ./03442668895.F1.1.p12:/app/fiscal_cert.p12:ro
-      - ./demo2014_root_ca.cer:/app/demo2014_root_ca.cer:ro
-      - ./demo2014_root_ca.pem:/app/demo2014_root_ca.pem:ro
-      - ./fina_demo_ca_bundle.pem:/app/fina_demo_ca_bundle.pem:ro
+      - ./.secret/03442668895.F1.1.p12:/app/fiscal_cert.p12:ro
+      - ./.secret/demo2014_root_ca.cer:/app/demo2014_root_ca.cer:ro
+      - ./.secret/demo2014_root_ca.pem:/app/demo2014_root_ca.pem:ro
+      - ./.secret/fina_demo_ca_bundle.pem:/app/fina_demo_ca_bundle.pem:ro
+      - ./.secret/.remaris_cookies.json:/run/mozart/remaris-cookies.json
     env_file:
       - .env
     environment:
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
       CELERY_BROKER_URL: redis://infra-redis:6379/0
       CELERY_RESULT_BACKEND: redis://infra-redis:6379/0
+      REMARIS_COOKIE_PATH: /run/mozart/remaris-cookies.json
     restart: unless-stopped
     networks:
       - hetzner_net
