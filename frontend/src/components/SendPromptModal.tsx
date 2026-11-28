@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { DM_Serif_Display } from "next/font/google";
 import { apiPostJson } from "@/lib/api";
 import ToastBanner from "@/components/ToastBanner";
@@ -38,11 +38,14 @@ export default function SendPromptModal({
   const [success, setSuccess] = useState("");
   const [toast, setToast] = useState<ToastState>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    setError("");
-    setSuccess("");
-  }, [open, orderId]);
+  const [previousModal, setPreviousModal] = useState({ open, orderId });
+  if (previousModal.open !== open || previousModal.orderId !== orderId) {
+    setPreviousModal({ open, orderId });
+    if (open) {
+      setError("");
+      setSuccess("");
+    }
+  }
 
   const handleSend = async () => {
     if (!orderId || sending) return;

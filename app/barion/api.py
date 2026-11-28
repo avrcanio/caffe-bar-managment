@@ -21,7 +21,6 @@ from rest_framework.views import APIView
 from artikli.models import Artikl, Category, Normativ
 from pos.fiscal import fiscalize_pos_receipt
 from pos.models import Pos, PosDevice
-from pos.print_bridge import send_bar_ticket_to_print_bridge, send_receipt_pdf_to_print_bridge
 from pos.security import is_recent_pin_verified, pin_verify_ttl_seconds
 from pos.services import create_pos_receipt
 from sales.models import SalesPriceItem, ShiftCashHandover, ShiftTurnover
@@ -1674,9 +1673,6 @@ def _save_receipt_pdf_to_media(receipt, user) -> str | None:
     pdf_bytes = response.content
     target_path.write_bytes(pdf_bytes)
 
-    # Auto print only after successful fiscalization.
-    if str(getattr(receipt, "status", "")).strip().lower() == "fiscalized":
-        send_receipt_pdf_to_print_bridge(receipt=receipt, pdf_bytes=pdf_bytes)
     return f"{settings.MEDIA_URL}racuni/{filename}"
 
 
@@ -2199,12 +2195,6 @@ class PosCheckSendToBarView(APIView):
     permission_classes = [IsAuthenticated]
 
     @staticmethod
-    def _send_ticket_to_printer(ticket: dict) -> None:
-        if os.getenv("BARION_BAR_PRINTER_FAIL", "false").lower() in {"1", "true", "yes", "on"}:
-            raise RuntimeError("Greška pri slanju na bar printer.")
-        send_bar_ticket_to_print_bridge(ticket)
-
-    @staticmethod
     def _build_ticket_payload(*, request, check: Check, round_number: int, sent_items: list[CheckItem], sent_at):
         waiter_name = request.user.get_full_name().strip() or request.user.username
         profile = getattr(request.user, "pos_profile", None)
@@ -2258,13 +2248,13 @@ class PosCheckSendToBarView(APIView):
     @extend_schema(
         description=(
             "Pošalji na šank: uzima samo nove stavke (sent_to_bar=false), "
-            "dodjeljuje im sljedeći round_number i šalje bar ticket za tu rundu."
+            "dodjeljuje im sljedeći round_number i vraća podatke za tu rundu."
         ),
         request=None,
         responses={
             200: OpenApiResponse(
                 response=SendCheckToBarResponseSerializer,
-                description="Runda poslana na šank; printanje je best-effort i može vratiti upozorenje.",
+                description="Runda je evidentirana; automatski ispis na šank nije dostupan.",
             ),
             404: OpenApiResponse(response=ErrorSerializer, description="Check ne postoji."),
             409: OpenApiResponse(response=ErrorSerializer, description="Nema novih stavki ili check nije OPEN."),
@@ -2283,8 +2273,8 @@ class PosCheckSendToBarView(APIView):
                     "round_number": 3,
                     "sent_items_count": 2,
                     "sent_at": "2026-02-23T12:34:56+01:00",
-                    "printed": True,
-                    "print_error": "",
+                    "printed": False,
+                    "print_error": "Ispis na šank nije dostupan.",
                     "ticket": {
                         "venue_name": "Mozart",
                         "table_label": "T12",
@@ -2315,7 +2305,7 @@ class PosCheckSendToBarView(APIView):
                     "sent_items_count": 2,
                     "sent_at": "2026-02-23T12:34:56+01:00",
                     "printed": False,
-                    "print_error": "Greška pri slanju na bar printer.",
+                    "print_error": "Ispis na šank nije dostupan.",
                     "ticket": {
                         "venue_name": "Mozart",
                         "table_label": "T12",
@@ -2388,14 +2378,6 @@ class PosCheckSendToBarView(APIView):
                 sent_at=sent_at,
             )
 
-        printed = True
-        print_error = ""
-        try:
-            self._send_ticket_to_printer(ticket)
-        except RuntimeError as exc:
-            printed = False
-            print_error = str(exc)
-
         return Response(
             {
                 "check_id": check.id,
@@ -2403,8 +2385,8 @@ class PosCheckSendToBarView(APIView):
                 "sent_items_count": len(unsent_items),
                 "sent_at": sent_at.isoformat(),
                 "ticket": ticket,
-                "printed": printed,
-                "print_error": print_error,
+                "printed": False,
+                "print_error": "Ispis na šank nije dostupan.",
             }
         )
 

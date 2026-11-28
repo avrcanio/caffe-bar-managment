@@ -4,7 +4,8 @@ from artikli.remaris_connector import RemarisConnector
 from sales.models import SalesPriceItem
 
 DEFAULT_REMARIS_PRICE_LIST_ID = 10
-DEFAULT_TRANSFER_IDS = [11, 20]
+# Remaris DataTransfer POS ids (Blagajna 2=11, Blagajna 1=16).
+DEFAULT_TRANSFER_IDS = [11, 16]
 DEFAULT_ONLY_CHANGED_ITEMS = True
 
 
@@ -114,6 +115,7 @@ def build_save_price_payload(
         "textMatchStyle": "exact",
         "componentId": "isc_ListGrid_0",
         "data": {
+            "priceListId": remaris_price_list_id,
             "productId": int(product_id),
             "price": float(price_value),
         },

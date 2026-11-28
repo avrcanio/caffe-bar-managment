@@ -98,14 +98,11 @@ function InventoryCompareInner() {
   const [itemsB, setItemsB] = useState<InventoryItemDTO[]>([]);
   const [showSame, setShowSame] = useState(false);
 
-  useEffect(() => {
-    // Keep inputs in sync if user edits query in URL.
+  const [previousQuery, setPreviousQuery] = useState({ a: initialA, b: initialB });
+  if (previousQuery.a !== initialA || previousQuery.b !== initialB) {
+    setPreviousQuery({ a: initialA, b: initialB });
     setA(initialA);
     setB(initialB);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialA, initialB]);
-
-  useEffect(() => {
     const aId = Number(initialA);
     const bId = Number(initialB);
     if (!Number.isFinite(aId) || !Number.isFinite(bId) || aId <= 0 || bId <= 0) {
@@ -115,6 +112,13 @@ function InventoryCompareInner() {
       setItemsB([]);
       setError(null);
       setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    const aId = Number(initialA);
+    const bId = Number(initialB);
+    if (!Number.isFinite(aId) || !Number.isFinite(bId) || aId <= 0 || bId <= 0) {
       return;
     }
 

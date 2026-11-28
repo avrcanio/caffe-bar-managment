@@ -89,7 +89,7 @@ class Account(models.Model):
                 name="uq_account_code_per_ledger",
             ),
             models.CheckConstraint(
-                check=~Q(code=""),
+                condition=~Q(code=""),
                 name="ck_account_code_not_empty",
             ),
         ]
@@ -132,7 +132,7 @@ class Period(models.Model):
                 name="uq_period_name_per_ledger",
             ),
             models.CheckConstraint(
-                check=Q(end_date__gte=models.F("start_date")),
+                condition=Q(end_date__gte=models.F("start_date")),
                 name="ck_period_date_range_valid",
             ),
         ]
@@ -369,11 +369,11 @@ class JournalItem(models.Model):
         ordering = ["entry_id", "id"]
         constraints = [
             models.CheckConstraint(
-                check=Q(debit__gte=0) & Q(credit__gte=0),
+                condition=Q(debit__gte=0) & Q(credit__gte=0),
                 name="ck_item_non_negative",
             ),
             models.CheckConstraint(
-                check=(
+                condition=(
                     (Q(debit=0) & Q(credit__gt=0)) |
                     (Q(credit=0) & Q(debit__gt=0))
                 ),

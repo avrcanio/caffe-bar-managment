@@ -106,7 +106,7 @@ export default function AiChatPage() {
               );
             }
           }
-          const parts: Array<string | JSX.Element> = [];
+          const parts: Array<string | React.JSX.Element> = [];
           let lastIndex = 0;
           let match: RegExpExecArray | null;
           while ((match = linkPattern.exec(line)) !== null) {

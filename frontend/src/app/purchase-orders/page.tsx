@@ -44,8 +44,16 @@ function PurchaseOrdersPageContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
-  const [statusFilter, setStatusFilter] = useState("");
-  const [statusReady, setStatusReady] = useState(false);
+  const searchParams = useSearchParams();
+  const queryStatus = searchParams?.get("status") || "";
+  const normalizedStatus = STATUS_OPTIONS.some((option) => option.value === queryStatus)
+    ? queryStatus : "";
+  const [statusFilter, setStatusFilter] = useState(normalizedStatus);
+  const [previousQueryStatus, setPreviousQueryStatus] = useState(queryStatus);
+  if (previousQueryStatus !== queryStatus) {
+    setPreviousQueryStatus(queryStatus);
+    setStatusFilter(normalizedStatus);
+  }
   const [supplierFilter, setSupplierFilter] = useState("");
   const [orderedFrom, setOrderedFrom] = useState("");
   const [orderedTo, setOrderedTo] = useState("");
@@ -54,27 +62,7 @@ function PurchaseOrdersPageContent() {
   const [sendOrderId, setSendOrderId] = useState<number | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const router = useRouter();
-  const searchParams = useSearchParams();
-
   useEffect(() => {
-    if (!searchParams) {
-      return;
-    }
-    const nextStatus = searchParams.get("status") || "";
-    const isKnownStatus = STATUS_OPTIONS.some(
-      (option) => option.value === nextStatus
-    );
-    const normalizedStatus = isKnownStatus ? nextStatus : "";
-    setStatusFilter((current) =>
-      current === normalizedStatus ? current : normalizedStatus
-    );
-    setStatusReady(true);
-  }, [searchParams]);
-
-  useEffect(() => {
-    if (!statusReady) {
-      return;
-    }
     const run = async () => {
       try {
         setLoading(true);
@@ -103,7 +91,7 @@ function PurchaseOrdersPageContent() {
       }
     };
     run();
-  }, [statusReady, statusFilter, supplierFilter, orderedFrom, orderedTo, refreshKey]);
+  }, [statusFilter, supplierFilter, orderedFrom, orderedTo, refreshKey]);
 
   useEffect(() => {
     const run = async () => {

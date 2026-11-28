@@ -25,13 +25,11 @@ export default function MailboxPage() {
   const [query, setQuery] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [detailLoading, setDetailLoading] = useState(false);
 
   const loadMessages = useCallback(async () => {
-    setLoading(true);
-    setError("");
     const params = new URLSearchParams({ page_size: "20" });
     if (query) params.set("q", query);
     if (dateFrom) params.set("date_from", dateFrom);
@@ -42,23 +40,25 @@ export default function MailboxPage() {
       );
       const mapped = mapMailList(data);
       setMessages(mapped.items || []);
-      if (mapped.items?.length && !selectedId) {
-        setSelectedId(mapped.items[0].id);
+      if (mapped.items?.length) {
+        setSelectedId((current) => current ?? mapped.items[0].id);
       }
+      setError("");
     } catch (err) {
       setError("Ne mogu ucitati mailove.");
     } finally {
       setLoading(false);
     }
-  }, [query, dateFrom, dateTo, selectedId]);
+  }, [query, dateFrom, dateTo]);
 
   useEffect(() => {
+    // State updates in this async loader occur after the network request settles.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadMessages();
   }, [loadMessages]);
 
   useEffect(() => {
     if (!selectedId) {
-      setSelected(null);
       return;
     }
     const run = async () => {
@@ -105,24 +105,24 @@ export default function MailboxPage() {
             <input
               type="text"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => { setLoading(true); setError(""); setQuery(event.target.value); }}
               placeholder="Pretrazi predmet ili posiljatelja"
               className="min-w-0 rounded-full border border-black/20 bg-white px-4 py-2 text-sm"
             />
             <input
               type="date"
               value={dateFrom}
-              onChange={(event) => setDateFrom(event.target.value)}
+              onChange={(event) => { setLoading(true); setError(""); setDateFrom(event.target.value); }}
               className="min-w-0 rounded-full border border-black/20 bg-white px-4 py-2 text-sm"
             />
             <input
               type="date"
               value={dateTo}
-              onChange={(event) => setDateTo(event.target.value)}
+              onChange={(event) => { setLoading(true); setError(""); setDateTo(event.target.value); }}
               className="min-w-0 rounded-full border border-black/20 bg-white px-4 py-2 text-sm"
             />
             <button
-              onClick={loadMessages}
+              onClick={() => { setLoading(true); setError(""); void loadMessages(); }}
               className="min-w-0 rounded-full bg-[#f27323] px-4 py-2 text-xs uppercase tracking-[0.2em] text-black"
             >
               Primijeni filtere
@@ -161,7 +161,7 @@ export default function MailboxPage() {
                   <p className="truncate text-xs uppercase tracking-[0.2em] text-black/50">
                     {message.fromEmail}
                   </p>
-                  <p className="mt-2 break-words text-xs text-black/60">
+                  <p className="mt-2 wrap-break-word text-xs text-black/60">
                     {formatDateTime(message.sentAt)}
                   </p>
                   <p className="text-xs text-black/60">
@@ -188,7 +188,7 @@ export default function MailboxPage() {
                   <p className="text-xs uppercase tracking-[0.2em] text-black/50">
                     Predmet
                   </p>
-                    <p className="break-words text-lg font-semibold">
+                    <p className="wrap-break-word text-lg font-semibold">
                     {selected.subject || "(bez predmeta)"}
                     </p>
                   </div>
@@ -230,7 +230,7 @@ export default function MailboxPage() {
                     <p className="text-xs uppercase tracking-[0.2em] text-black/50">
                       Sadrzaj
                     </p>
-                    <div className="mt-2 rounded-2xl border border-black/10 bg-white/70 p-4 text-sm text-black/70 break-words">
+                    <div className="mt-2 rounded-2xl border border-black/10 bg-white/70 p-4 text-sm text-black/70 wrap-break-word">
                     {selected.bodyText || "Nema tekstualnog sadržaja."}
                     </div>
                   </div>

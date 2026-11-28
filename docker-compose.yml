@@ -1,11 +1,17 @@
 services:
-  print_bridge:
-    build: ./printbridge
-    container_name: mozzart-print-bridge
-    env_file:
-      - .env
-    expose:
-      - "8090"
+  redis:
+    image: redis:8.12.0-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
+    container_name: mozzart-redis
+    user: "999:1000"
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory", "384mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis_data:/data
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG && redis-cli --raw INFO memory | awk -F: '/^used_memory:/ {gsub(/\\r/, \"\", $2); if ($2 >= 362387865) exit 1; found=1} END {if (!found) exit 1}'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     read_only: true
     tmpfs:
       - /tmp
@@ -16,7 +22,7 @@ services:
       - ALL
     restart: unless-stopped
     networks:
-      - hetzner_net
+      - celery_net
   web:
     build: .
     container_name: mozzart
@@ -32,11 +38,12 @@ services:
       - .env
     environment:
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
-      CELERY_BROKER_URL: redis://infra-redis:6379/0
-      CELERY_RESULT_BACKEND: redis://infra-redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
       REMARIS_COOKIE_PATH: /run/mozart/remaris-cookies.json
     depends_on:
-      - print_bridge
+      redis:
+        condition: service_healthy
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
@@ -50,6 +57,7 @@ services:
     networks:
       - hetzner_net
       - proxy
+      - celery_net
   celery_worker:
     build: .
     container_name: mozzart-celery-worker
@@ -65,12 +73,16 @@ services:
       - .env
     environment:
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
-      CELERY_BROKER_URL: redis://infra-redis:6379/0
-      CELERY_RESULT_BACKEND: redis://infra-redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
       REMARIS_COOKIE_PATH: /run/mozart/remaris-cookies.json
+    depends_on:
+      redis:
+        condition: service_healthy
     restart: unless-stopped
     networks:
       - hetzner_net
+      - celery_net
   celery_beat:
     build: .
     container_name: mozzart-celery-beat
@@ -86,17 +98,21 @@ services:
       - .env
     environment:
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
-      CELERY_BROKER_URL: redis://infra-redis:6379/0
-      CELERY_RESULT_BACKEND: redis://infra-redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
       REMARIS_COOKIE_PATH: /run/mozart/remaris-cookies.json
+    depends_on:
+      redis:
+        condition: service_healthy
     restart: unless-stopped
     networks:
       - hetzner_net
+      - celery_net
   frontend:
-    image: node:20-alpine
+    image: node:24-alpine
     container_name: mozzart-frontend
     working_dir: /app
-    command: sh -lc "npm install && npm run build && npm run start -- -p 3000"
+    command: sh -lc "npm ci && npm run build && npm run start -- -p 3000"
     volumes:
       - ./frontend:/app
     depends_on:
@@ -114,36 +130,14 @@ services:
     networks:
       - hetzner_net
       - proxy
-  webterm:
-    build: ./webterm
-    container_name: mozzart-webterm
-    command: ["ttyd", "-p", "7681", "-b", "/api/webterm", "-W", "-w", "/workspace", "/bin/bash"]
-    environment:
-      HISTFILE: /tmp/.bash_history
-      HOME: /home/codex
-    volumes:
-      - /opt/stacks/mozart:/workspace
-      - webterm_home:/home/codex
-    working_dir: /workspace
-    expose:
-      - "7681"
-    read_only: true
-    tmpfs:
-      - /tmp
-      - /run
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    restart: unless-stopped
-    networks:
-      - hetzner_net
 
 networks:
   hetzner_net:
     external: true
   proxy:
     external: true
+  celery_net:
+    internal: true
 
 volumes:
-  webterm_home:
+  redis_data:

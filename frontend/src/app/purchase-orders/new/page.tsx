@@ -243,11 +243,12 @@ export default function NewPurchaseOrderPage() {
       .sort(([a], [b]) => (a as string).localeCompare(b as string, "hr", { sensitivity: "base" }));
   }, [artikli]);
 
+  if (!groupedArtikli.length && activeGroupIndex !== 0) {
+    setActiveGroupIndex(0);
+  }
+
   useEffect(() => {
-    if (!groupedArtikli.length) {
-      setActiveGroupIndex(0);
-      return;
-    }
+    if (!groupedArtikli.length) return;
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries

@@ -2,13 +2,17 @@ import html
 import os
 import re
 from dataclasses import dataclass
-from datetime import date as date_cls, datetime as datetime_cls
+from datetime import date as date_cls, datetime as datetime_cls, time as time_cls
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
+from io import BytesIO
+from zipfile import is_zipfile
 from tempfile import NamedTemporaryFile
 from typing import Iterable
 
 import xlrd
+from openpyxl import load_workbook
+from openpyxl.utils.datetime import CALENDAR_MAC_1904, to_excel
 from django.db import transaction
 from django.utils import timezone
 
@@ -84,8 +88,28 @@ def _excel_datetime(value, datemode):
 
 
 def _parse_sales_report(path: Path) -> list[SalesInvoiceRow]:
-    book = xlrd.open_workbook(path.as_posix())
-    sheet = book.sheet_by_index(0)
+    if is_zipfile(path):
+        book = load_workbook(BytesIO(path.read_bytes()), read_only=True, data_only=True)
+        try:
+            datemode = int(book.epoch == CALENDAR_MAC_1904)
+            rows = [
+                [to_excel(v, book.epoch) if isinstance(v, (datetime_cls, date_cls, time_cls)) else ("" if v is None else v) for v in row]
+                for row in book.worksheets[0].iter_rows(values_only=True)
+            ]
+        finally:
+            book.close()
+
+        class Sheet:
+            nrows = len(rows)
+
+            def row_values(self, index):
+                return rows[index]
+
+        sheet = Sheet()
+    else:
+        book = xlrd.open_workbook(path.as_posix())
+        sheet = book.sheet_by_index(0)
+        datemode = book.datemode
     invoices: list[SalesInvoiceRow] = []
     row_idx = 0
 
@@ -93,10 +117,10 @@ def _parse_sales_report(path: Path) -> list[SalesInvoiceRow]:
         row = sheet.row_values(row_idx)
         if len(row) > 1 and _safe_text(row[1]) == "Račun:":
             rm_number = int(row[3]) if row[3] not in ("", None) else None
-            issued_on_dt = _excel_datetime(row[8], book.datemode)
+            issued_on_dt = _excel_datetime(row[8], datemode)
 
             row_dt = sheet.row_values(row_idx + 1) if row_idx + 1 < sheet.nrows else []
-            issued_at_dt = _excel_datetime(row_dt[3] if len(row_dt) > 3 else None, book.datemode)
+            issued_at_dt = _excel_datetime(row_dt[3] if len(row_dt) > 3 else None, datemode)
             waiter_name = _safe_text(row_dt[8] if len(row_dt) > 8 else "")
 
             row_buyer = sheet.row_values(row_idx + 2) if row_idx + 2 < sheet.nrows else []

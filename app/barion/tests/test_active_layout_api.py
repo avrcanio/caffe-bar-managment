@@ -2175,7 +2175,7 @@ class PosCheckSendToBarApiTests(TestCase):
         self.assertEqual(response.status_code, 200, response.content)
         payload = response.json()
         self.assertFalse(payload["printed"])
-        self.assertIn("Greška pri slanju", payload["print_error"])
+        self.assertEqual(payload["print_error"], "Ispis na šank nije dostupan.")
         self.assertEqual(payload["sent_items_count"], 2)
 
         self.item_1.refresh_from_db()

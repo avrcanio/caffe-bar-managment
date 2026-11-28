@@ -88,13 +88,12 @@ export default function PurchaseOrderDetailPage() {
     if (!id) {
       return;
     }
-    setLoading(true);
-    setError("");
     try {
       const data = await apiGetJson<PurchaseOrderDTO>(
         `/api/purchase-orders/${id}/`
       );
       setOrder(mapPurchaseOrder(data));
+      setError("");
     } catch (err) {
       setError("Ne mogu ucitati purchase order.");
     } finally {
@@ -103,6 +102,8 @@ export default function PurchaseOrderDetailPage() {
   }, [id]);
 
   useEffect(() => {
+    // State updates in this async loader occur after the network request settles.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadOrder();
   }, [loadOrder]);
 
@@ -144,11 +145,12 @@ export default function PurchaseOrderDetailPage() {
       .sort(([a], [b]) => (a as string).localeCompare(b as string, "hr", { sensitivity: "base" }));
   }, [order]);
 
+  if (!groupedItems.length && activeGroupIndex !== 0) {
+    setActiveGroupIndex(0);
+  }
+
   useEffect(() => {
-    if (!groupedItems.length) {
-      setActiveGroupIndex(0);
-      return;
-    }
+    if (!groupedItems.length) return;
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
@@ -291,6 +293,7 @@ export default function PurchaseOrderDetailPage() {
             : row
         )
       );
+      setLoading(true);
       await loadOrder();
       setShowPriceAuditModal(false);
       setActivePriceItemId(null);
@@ -330,6 +333,7 @@ export default function PurchaseOrderDetailPage() {
       );
       setShowReceiptPrompt(false);
       setShowPartialConfirmAlert(false);
+      setLoading(true);
       await loadOrder();
     } catch (err) {
       setReceiptError(
@@ -632,7 +636,8 @@ export default function PurchaseOrderDetailPage() {
                       { csrf: true }
                     );
                     setShowStatusPrompt(false);
-                    await loadOrder();
+                    setLoading(true);
+      await loadOrder();
                   } catch (err) {
                     setSendError(
                       err instanceof Error
@@ -804,7 +809,7 @@ export default function PurchaseOrderDetailPage() {
         </div>
       ) : null}
       {showPriceAuditModal && activePriceItem ? (
-        <div className="fixed inset-0 z-[75] flex items-center justify-center bg-black/55 px-6">
+        <div className="fixed inset-0 z-75 flex items-center justify-center bg-black/55 px-6">
           <div className="w-full max-w-xl rounded-3xl border border-black/15 bg-white p-6 shadow-[0_30px_60px_rgba(10,10,10,0.3)]">
             <h4 className={`${dmSerif.className} text-xl`}>Audit promjene cijene</h4>
             <p className="mt-2 text-sm text-black/70">{activePriceItem.name}</p>
@@ -868,7 +873,7 @@ export default function PurchaseOrderDetailPage() {
         </div>
       ) : null}
       {showPartialConfirmAlert ? (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/55 px-6">
+        <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/55 px-6">
           <div className="w-full max-w-md rounded-3xl border border-black/15 bg-white p-6 shadow-[0_30px_60px_rgba(10,10,10,0.3)]">
             <h4 className={`${dmSerif.className} text-xl`}>Upozorenje</h4>
             <p className="mt-2 text-sm text-black/70">

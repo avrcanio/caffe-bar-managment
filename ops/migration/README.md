@@ -35,5 +35,5 @@ ops/migration/migrate_web_postgis_target.sh
 ## Napomene
 
 - Skripta ne prenosi stare tajne; koristi nove vrijednosti na targetu.
-- Ako `web` ne može samostalno startati, skripta automatski podiže `redis` i `print_bridge` kao fallback.
+- Ako `web` ne može samostalno startati, skripta automatski podiže `redis` kao fallback.
 - DNS cutover radi se ručno nakon smoke testa aplikacije.

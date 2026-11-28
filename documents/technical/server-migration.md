@@ -34,7 +34,7 @@ Prije dumpa:
 
 - klonirati ili syncati kod u `/opt/stacks/mozart`
 - prenijeti dump i checksum u `backup/`
-- pripremiti `.env` i ostale tajne na targetu
+- pripremiti `.secret/` s potrebnim certifikatima, Remaris kolačićima i `.secret/.env`; u korijenu postaviti `.env` kao poveznicu na `.secret/.env`
 
 GitHub/Cloudflare operativa:
 
@@ -46,9 +46,9 @@ GitHub/Cloudflare operativa:
 ```bash
 cd /opt/stacks/mozart
 ./scripts/migration/ensure_shared_postgis.sh
-docker compose up -d redis print_bridge
+docker compose up -d redis
 ./scripts/migration/restore_db_dump.sh backup/mozzart_<timestamp>.dump
-docker compose up -d web celery_worker celery_beat frontend webterm
+docker compose up -d web celery_worker celery_beat frontend
 ```
 
 ## 5. Verifikacija prije DNS cutovera

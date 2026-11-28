@@ -78,7 +78,7 @@ cat "$TARGET_DUMP_DIR/$DUMP_FILE" | docker compose exec -T "$DB_SERVICE" pg_rest
 docker compose up -d --no-deps web || true
 sleep 5
 if ! docker compose ps --status running web | grep -q web; then
-  docker compose up -d redis print_bridge web
+  docker compose up -d redis web
 fi
 REMOTE_RESTORE
 

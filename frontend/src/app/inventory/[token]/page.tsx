@@ -109,7 +109,7 @@ export default function InventoryTokenPage() {
   return (
     <main className="min-h-screen bg-[#0e0f12] text-[#f5f1e8]">
       {toast ? (
-        <div className="fixed left-1/2 top-5 z-[60] w-[min(92vw,560px)] -translate-x-1/2">
+        <div className="fixed left-1/2 top-5 z-60 w-[min(92vw,560px)] -translate-x-1/2">
           <div
             className={`rounded-2xl px-4 py-3 text-sm shadow-[0_20px_40px_rgba(0,0,0,0.45)] ${
               toast.type === "success" ? "bg-[#f27323] text-black" : "bg-[#e5484d] text-white"
@@ -335,7 +335,7 @@ export default function InventoryTokenPage() {
 
       {selectedItem ? (
         <div
-          className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 backdrop-blur-sm"
+          className="fixed inset-0 z-80 flex items-end justify-center bg-black/60 backdrop-blur-sm"
           onClick={() => setSelectedItemId(null)}
         >
           <div
@@ -357,7 +357,7 @@ export default function InventoryTokenPage() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs uppercase tracking-[0.22em] text-white/55">Artikl</p>
-                  <h2 className="mt-1 break-words text-lg font-semibold leading-snug text-white">
+                  <h2 className="mt-1 wrap-break-word text-lg font-semibold leading-snug text-white">
                     {selectedItem.artikl_name || "Artikl"}
                   </h2>
                   <p className="mt-2 text-sm text-white/65">

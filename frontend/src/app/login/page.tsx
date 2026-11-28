@@ -24,6 +24,8 @@ export default function LoginPage() {
         { username, password },
         { csrf: true }
       );
+      // A full navigation refreshes client state after the session changes.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/";
     } catch (err) {
       const message =
@@ -49,7 +51,7 @@ export default function LoginPage() {
       style={themeVars}
       className="relative min-h-screen overflow-hidden bg-[rgb(var(--paper))] text-[rgb(var(--ink))]"
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,197,122,0.35),transparent_60%),radial-gradient(circle_at_15%_80%,_rgba(242,115,35,0.2),transparent_55%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,197,122,0.35),transparent_60%),radial-gradient(circle_at_15%_80%,rgba(242,115,35,0.2),transparent_55%)]" />
       <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[radial-gradient(circle_at_center,rgba(242,115,35,0.35),transparent_65%)] blur-2xl" />
       <div className="pointer-events-none absolute -right-28 top-1/3 h-80 w-80 rounded-full bg-[radial-gradient(circle_at_center,rgba(18,18,18,0.25),transparent_70%)] blur-2xl" />
       <div className="pointer-events-none absolute bottom-8 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_center,rgba(242,115,35,0.2),transparent_70%)] blur-3xl" />

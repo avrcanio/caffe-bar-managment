@@ -84,6 +84,8 @@ export async function apiRequest(
     if (currentPath !== "/login" && currentPath !== "/download") {
       const query = window.location.search || "";
       const next = `${currentPath}${query}`;
+      // A full navigation refreshes client state after the session changes.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = `/login?next=${encodeURIComponent(next)}`;
     }
   }

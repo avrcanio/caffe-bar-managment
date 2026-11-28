@@ -77,7 +77,7 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-[#f2ebe0] text-[#121212]">
       {toast ? (
-        <div className="fixed left-1/2 top-6 z-[60] w-[min(90vw,420px)] -translate-x-1/2">
+        <div className="fixed left-1/2 top-6 z-60 w-[min(90vw,420px)] -translate-x-1/2">
           <div
             className={`rounded-2xl px-4 py-3 text-sm shadow-[0_20px_40px_rgba(10,10,10,0.25)] ${
               toast.type === "success"

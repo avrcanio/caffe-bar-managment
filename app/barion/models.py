@@ -879,7 +879,7 @@ class ItemModifierDefaultSelection(models.Model):
                 name="uniq_barion_default_selection_assignment_bundle_option",
             ),
             models.CheckConstraint(
-                check=(
+                condition=(
                     (Q(option__isnull=False) & Q(bundle_option__isnull=True))
                     | (Q(option__isnull=True) & Q(bundle_option__isnull=False))
                 ),
@@ -961,7 +961,7 @@ class CheckItemModifierSelection(models.Model):
                 name="uniq_barion_check_item_bundle_option",
             ),
             models.CheckConstraint(
-                check=(
+                condition=(
                     (Q(option__isnull=False) & Q(bundle_option__isnull=True))
                     | (Q(option__isnull=True) & Q(bundle_option__isnull=False))
                 ),
