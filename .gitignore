@@ -81,3 +81,6 @@ remaris/primke2025.json
 
 # Local credentials, certificates and sensitive exports
 .secret/
+
+# Local VS Code workspaces
+*.code-workspace
